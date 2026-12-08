@@ -1,0 +1,34 @@
+name: Monthly news reminder
+
+on:
+  schedule:
+    # 10:07 a.m. Bogotá time (15:07 UTC) on the 1st of every month
+    - cron: "7 15 1 * *"
+  workflow_dispatch: # lets you run it by hand to test
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const today = new Date().toISOString().slice(0, 10);
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Monthly reminder: add a news item (${today})`,
+              body: [
+                "Time to keep the page fresh:",
+                "",
+                "1. Add a new dated item at the top of **Latest news** and **Últimas noticias** in `index.html`.",
+                "2. Update `dateModified` in the structured data and `lastmod` in `sitemap.xml` to today's date.",
+                "3. Ping IndexNow (link in the project plan).",
+                "4. Save the page again on the Wayback Machine: https://web.archive.org/save",
+                "",
+                "Close this issue when done."
+              ].join("\n")
+            });
